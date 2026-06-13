@@ -47,7 +47,7 @@
     },
     textLayers: [],
     imageLayer: { el: null, x: 0.55, y: 0.0, scale: 1.0, opacity: 1.0 },
-    decorators: { showArrow: false, arrowDir: 'right', arrowX: 0.45, arrowY: 0.5, showStarburst: false },
+    decorators: { showArrow: false, arrowDir: 'right', arrowX: 0.45, arrowY: 0.5, showStarburst: false, starburstColor1: '#FFFFFF', starburstColor2: '#FFD700' },
     activeLayerId: null,
     hitAreas: [],
   };
@@ -231,10 +231,11 @@
     const cx = cw * 0.75, cy = ch * 0.5;
     const rays = 18;
     const maxR = Math.max(cw, ch) * 0.55;
-    ctx.globalAlpha = 0.18;
+    const c1 = State.decorators.starburstColor1 || '#FFFFFF';
+    const c2 = State.decorators.starburstColor2 || '#FFD700';
+    ctx.globalAlpha = 0.22;
     for (let i = 0; i < rays; i++) {
       const angle = (i / rays) * Math.PI * 2;
-      const color = i % 2 === 0 ? '#FFFFFF' : '#FFD700';
       ctx.beginPath();
       ctx.moveTo(cx, cy);
       const a1 = angle - Math.PI / rays;
@@ -242,7 +243,7 @@
       ctx.lineTo(cx + Math.cos(a1) * maxR, cy + Math.sin(a1) * maxR);
       ctx.lineTo(cx + Math.cos(a2) * maxR, cy + Math.sin(a2) * maxR);
       ctx.closePath();
-      ctx.fillStyle = color;
+      ctx.fillStyle = i % 2 === 0 ? c1 : c2;
       ctx.fill();
     }
     ctx.restore();
@@ -326,6 +327,16 @@
         return { type: 'image' };
       }
     }
+    // Check arrow
+    if (State.decorators.showArrow) {
+      const cw = previewCanvas.width, ch = previewCanvas.height;
+      const ax = State.decorators.arrowX * cw;
+      const ay = State.decorators.arrowY * ch;
+      const size = cw * 0.07;
+      if (px >= ax - size && px <= ax + size && py >= ay - size && py <= ay + size) {
+        return { type: 'arrow' };
+      }
+    }
     return null;
   }
 
@@ -347,6 +358,9 @@
       } else if (hit.type === 'image') {
         dragOffset.x = x / previewCanvas.width - State.imageLayer.x;
         dragOffset.y = y / previewCanvas.height - State.imageLayer.y;
+      } else if (hit.type === 'arrow') {
+        dragOffset.x = x / previewCanvas.width - State.decorators.arrowX;
+        dragOffset.y = y / previewCanvas.height - State.decorators.arrowY;
       }
     } else {
       setActiveLayer(null);
@@ -368,9 +382,14 @@
         render();
       }
     } else if (dragging.type === 'image') {
-      State.imageLayer.x = Math.max(0, Math.min(1, x / previewCanvas.width - dragOffset.x));
-      State.imageLayer.y = Math.max(0, Math.min(0.9, y / previewCanvas.height - dragOffset.y));
+      // Allow moving beyond canvas edges (no clamp limits)
+      State.imageLayer.x = x / previewCanvas.width - dragOffset.x;
+      State.imageLayer.y = y / previewCanvas.height - dragOffset.y;
       syncImageControls();
+      render();
+    } else if (dragging.type === 'arrow') {
+      State.decorators.arrowX = Math.max(0, Math.min(1, x / previewCanvas.width - dragOffset.x));
+      State.decorators.arrowY = Math.max(0, Math.min(1, y / previewCanvas.height - dragOffset.y));
       render();
     }
   }
@@ -616,6 +635,8 @@
     document.getElementById('showArrow').checked = dec.showArrow;
     document.getElementById('arrowDir').value = dec.arrowDir;
     document.getElementById('showStarburst').checked = dec.showStarburst;
+    document.getElementById('starburstColor1').value = dec.starburstColor1 || '#FFFFFF';
+    document.getElementById('starburstColor2').value = dec.starburstColor2 || '#FFD700';
 
     syncImageControls();
   }
@@ -728,6 +749,14 @@
   });
   document.getElementById('showStarburst').addEventListener('change', e => {
     State.decorators.showStarburst = e.target.checked;
+    render();
+  });
+  document.getElementById('starburstColor1').addEventListener('input', e => {
+    State.decorators.starburstColor1 = e.target.value;
+    render();
+  });
+  document.getElementById('starburstColor2').addEventListener('input', e => {
+    State.decorators.starburstColor2 = e.target.value;
     render();
   });
 
