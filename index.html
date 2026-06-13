@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MrBeast Thumbnail Generator</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <h1>MR<span>BEAST</span> THUMBNAIL GENERATOR</h1>
+  <div class="header-actions">
+    <button class="btn btn-secondary" id="copyClipboard">Copy to Clipboard</button>
+    <button class="btn btn-primary" id="exportPng">Export PNG</button>
+  </div>
+</header>
+
+<div class="main">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+
+    <!-- PRESETS -->
+    <div class="section open">
+      <div class="section-header">
+        Presets
+        <span class="chevron">▼</span>
+      </div>
+      <div class="section-body">
+        <div class="preset-grid" id="presetGrid"></div>
+      </div>
+    </div>
+
+    <!-- BACKGROUND -->
+    <div class="section open">
+      <div class="section-header">
+        Background
+        <span class="chevron">▼</span>
+      </div>
+      <div class="section-body">
+        <div class="radio-tabs">
+          <button class="radio-tab active" data-bg-type="solid">Solid</button>
+          <button class="radio-tab" data-bg-type="gradient">Gradient</button>
+          <button class="radio-tab" data-bg-type="image">Image</button>
+        </div>
+
+        <!-- Solid -->
+        <div id="solidControls" class="hidden">
+          <div class="form-row">
+            <label>Color</label>
+            <input type="color" id="bgColor" value="#CC0000">
+          </div>
+        </div>
+
+        <!-- Gradient -->
+        <div id="gradientControls">
+          <div class="form-row">
+            <label>Type</label>
+            <select id="gradType">
+              <option value="linear">Linear</option>
+              <option value="radial">Radial</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label>Angle (linear only)</label>
+            <div class="slider-row">
+              <input type="range" id="gradAngle" min="0" max="360" value="135">
+              <span class="slider-val" id="gradAngleVal">135°</span>
+            </div>
+          </div>
+          <div class="color-row" style="margin-bottom:0">
+            <span>Stop 1</span>
+            <input type="color" id="gradStop1" value="#CC0000">
+            <span>Stop 2</span>
+            <input type="color" id="gradStop2" value="#FF4400">
+          </div>
+        </div>
+
+        <!-- Image -->
+        <div id="bgImageControls" class="hidden">
+          <label class="upload-area">
+            <input type="file" id="bgImageUpload" accept="image/*">
+            Click to upload background image
+          </label>
+          <div class="form-row">
+            <label>Dark Tint: <span id="bgTintVal">0.4</span></label>
+            <input type="range" id="bgTint" min="0" max="0.9" step="0.05" value="0.4">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TEXT LAYERS -->
+    <div class="section open">
+      <div class="section-header">
+        Text Layers
+        <span class="chevron">▼</span>
+      </div>
+      <div class="section-body">
+        <button class="btn btn-secondary btn-full" id="addLayerBtn">+ Add Text Layer</button>
+        <hr class="divider">
+        <div id="layerCards"></div>
+      </div>
+    </div>
+
+    <!-- PHOTO OVERLAY -->
+    <div class="section">
+      <div class="section-header">
+        Photo Overlay
+        <span class="chevron">▼</span>
+      </div>
+      <div class="section-body">
+        <label class="upload-area">
+          <input type="file" id="photoUpload" accept="image/*">
+          Click to upload person/photo<br>
+          <small style="color:#666;font-size:10px">Tip: use a PNG with transparent background</small>
+        </label>
+        <div class="form-row">
+          <label>Scale: <span id="imgScaleVal">1.00</span></label>
+          <input type="range" id="imgScale" min="0.1" max="2" step="0.05" value="1.0">
+        </div>
+        <div class="form-row">
+          <label>Opacity: <span id="imgOpacityVal">1.00</span></label>
+          <input type="range" id="imgOpacity" min="0" max="1" step="0.05" value="1.0">
+        </div>
+        <p style="font-size:10px;color:#666;margin-bottom:8px">Drag the photo on the canvas to reposition.</p>
+        <button class="btn btn-danger btn-full" id="removePhoto">Remove Photo</button>
+      </div>
+    </div>
+
+    <!-- DECORATORS -->
+    <div class="section">
+      <div class="section-header">
+        Decorators
+        <span class="chevron">▼</span>
+      </div>
+      <div class="section-body">
+        <div class="form-row-inline">
+          <label>Starburst Effect</label>
+          <input type="checkbox" id="showStarburst">
+        </div>
+        <div class="form-row-inline">
+          <label>Show Arrow</label>
+          <input type="checkbox" id="showArrow">
+        </div>
+        <div class="form-row">
+          <label>Arrow Direction</label>
+          <select id="arrowDir">
+            <option value="right">Right →</option>
+            <option value="left">Left ←</option>
+            <option value="down">Down ↓</option>
+            <option value="up">Up ↑</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+  </aside>
+
+  <!-- PREVIEW -->
+  <div class="preview-area">
+    <div class="canvas-wrapper">
+      <canvas id="previewCanvas" width="1280" height="720"></canvas>
+    </div>
+    <p class="canvas-hint">Drag text and photos directly on the canvas &nbsp;·&nbsp; Export at full 1280×720</p>
+  </div>
+
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script src="presets.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
